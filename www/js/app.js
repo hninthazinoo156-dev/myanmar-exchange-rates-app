@@ -9,6 +9,9 @@
 var CBM_LATEST_URL = 'https://forex.cbm.gov.mm/api/latest';
 var CBM_HISTORY_URL = 'https://forex.cbm.gov.mm/api/history/'; // + dd-mm-yyyy
 var BYBIT_P2P_URL = 'https://api2.bybit.com/fiat/otc/item/online';
+var GOLD_URL = 'https://api.gold-api.com/price/XAU'; // world spot, USD per troy oz
+var GRAMS_PER_TICAL = 16.329;   // 1 ကျပ်သား
+var GRAMS_PER_OZ = 31.1035;     // 1 troy ounce
 
 /* CBM quotes these per 100 units; everything else per 1 unit. */
 var PER100 = { JPY: 1, KHR: 1, IDR: 1, KRW: 1, LAK: 1, VND: 1 };
@@ -37,6 +40,7 @@ var state = {
   official: null,            // { dateISO, rates: {CODE: mmkPerUnit}, prevRates: {...} }
   trend: [],                 // [{dateISO, rates}] oldest -> newest, official
   market: null,              // { buy, sell, mid, atISO } MMK per 1 USD
+  gold: null,                // { usdPerOz, atISO } world spot price
   lastError: ''
 };
 
@@ -51,7 +55,8 @@ function saveLocal() {
       convTo: state.convTo,
       official: state.official,
       trend: state.trend,
-      market: state.market
+      market: state.market,
+      gold: state.gold
     }));
   } catch (e) { /* storage full/blocked: app still works in-memory */ }
 }
@@ -68,6 +73,7 @@ function loadLocal() {
     if (d.official) state.official = d.official;
     if (Array.isArray(d.trend)) state.trend = d.trend;
     if (d.market) state.market = d.market;
+    if (d.gold) state.gold = d.gold;
   } catch (e) { /* ignore corrupt cache */ }
 }
 
@@ -206,17 +212,26 @@ function fetchMarket() {
   });
 }
 
+function fetchGold() {
+  return httpGetJson(GOLD_URL).then(function (res) {
+    var price = res && parseRate(res.price);
+    if (!price || price <= 0) throw new Error('no gold price');
+    state.gold = { usdPerOz: price, atISO: res.updatedAt || new Date().toISOString() };
+  });
+}
+
 function refresh() {
   var btn = document.getElementById('refreshBtn');
   btn.classList.add('spinning');
   var jobs = [
     fetchOfficial().then(function () { return 'official-ok'; }, function () { return 'official-fail'; }),
-    fetchMarket().then(function () { return 'market-ok'; }, function () { return 'market-fail'; })
+    fetchMarket().then(function () { return 'market-ok'; }, function () { return 'market-fail'; }),
+    fetchGold().then(function () { return 'gold-ok'; }, function () { return 'gold-fail'; })
   ];
   return Promise.all(jobs).then(function (results) {
     btn.classList.remove('spinning');
     var failed = results.filter(function (r) { return r.indexOf('fail') > -1; }).length;
-    if (failed === 2 && !state.official && !state.market) {
+    if (failed === 3 && !state.official && !state.market && !state.gold) {
       state.lastError = 'အင်တာနက် ချိတ်ဆက်မှု မရပါ။ အင်တာနက် စစ်ပြီး ⟳ ခလုတ် ပြန်နှိပ်ပါ။';
     } else if (failed > 0) {
       state.lastError = 'နှုန်းအချို့ အသစ်မရသေးပါ — နောက်ဆုံးရထားတဲ့ နှုန်းများ ပြထားပါသည်။';
@@ -278,7 +293,7 @@ function allCodes() {
 function fmt(n, decimals) {
   if (n === null || n === undefined || !isFinite(n)) return '—';
   var d = decimals;
-  if (d === undefined) d = Math.abs(n) >= 100 ? 0 : (Math.abs(n) >= 10 ? 2 : 4);
+  if (d === undefined) d = Math.abs(n) >= 1000 ? 0 : (Math.abs(n) >= 10 ? 2 : 4);
   return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 function fmtDate(iso) {
@@ -431,10 +446,11 @@ function renderConverter(fromResult) {
   }
   var one = convert(1, state.convFrom, state.convTo, state.mode);
   el('convUnitRate').textContent = one === null ? '' :
-    '1 ' + state.convFrom + ' = ' + fmt(one, one >= 100 ? 2 : 4) + ' ' + state.convTo;
+    '1 ' + state.convFrom + ' = ' + fmt(one) + ' ' + state.convTo;
 }
 function trimNum(n) {
-  return String(Math.round(n * 10000) / 10000);
+  var d = Math.abs(n) >= 1000 ? 0 : (Math.abs(n) >= 1 ? 2 : 4);
+  return String(Math.round(n * Math.pow(10, d)) / Math.pow(10, d));
 }
 
 function rowHtml(code, inFavorites, idx, favCount) {
@@ -469,7 +485,7 @@ function rowHtml(code, inFavorites, idx, favCount) {
       '</div>' +
     '</div>' +
     '<div class="rate-values">' +
-      '<div class="rate-main">' + fmt(main, main !== null && main >= 100 ? 2 : 4) + '</div>' +
+      '<div class="rate-main">' + fmt(main) + '</div>' +
       changeHtml +
     '</div>' +
     moveBtns +
@@ -528,6 +544,39 @@ function renderList() {
   });
 }
 
+/* ---------- gold ---------- */
+function goldPerTical(usdRate) {
+  if (!state.gold || !usdRate) return null;
+  return state.gold.usdPerOz * (GRAMS_PER_TICAL / GRAMS_PER_OZ) * usdRate;
+}
+function renderGold() {
+  var marketUsd = state.market ? state.market.mid : null;
+  var officialUsd = officialPerUnit('USD');
+  var tical = goldPerTical(marketUsd);
+  el('goldTical').textContent = tical === null ? '—' : fmt(tical);
+  el('gold15pe').textContent = tical === null ? '—' : fmt(tical * 15 / 16) + ' ကျပ်';
+  el('goldGram').textContent = tical === null ? '—' : fmt(tical / GRAMS_PER_TICAL) + ' ကျပ်';
+  el('goldWorld').textContent = state.gold
+    ? 'ကမ္ဘာ့ရွှေဈေး — ၁ အောင်စ = $' + fmt(state.gold.usdPerOz, 2)
+    : '';
+  var offTical = goldPerTical(officialUsd);
+  el('goldOfficial').textContent = offTical === null ? ''
+    : 'ဗဟိုဘဏ်နှုန်းဖြင့် တွက်လျှင် အခေါက် ၁ ကျပ်သား = ' + fmt(offTical) + ' ကျပ်';
+  el('goldUpdated').textContent = state.gold
+    ? 'ရွှေဈေး အချိန် — ' + fmtDate(state.gold.atISO) + ' ' + fmtTime(state.gold.atISO) +
+      ' · ဆိုင်ဈေးနှင့် အနည်းငယ် ကွာနိုင်ပါသည်'
+    : '';
+  // calculator
+  var w = parseFloat(el('goldWeight').value);
+  var unit = el('goldUnit').value;
+  var purity = parseFloat(el('goldPurity').value);
+  var grams = unit === 'tical' ? w * GRAMS_PER_TICAL
+    : unit === 'pe' ? w * GRAMS_PER_TICAL / 16 : w;
+  var result = (tical === null || !isFinite(w) || w < 0) ? null
+    : grams / GRAMS_PER_TICAL * tical * purity;
+  el('goldResult').textContent = result === null ? '—' : '≈ ' + fmt(result) + ' ကျပ်';
+}
+
 function render() {
   el('modeMarket').classList.toggle('active', state.mode === 'market');
   el('modeOfficial').classList.toggle('active', state.mode === 'official');
@@ -536,6 +585,7 @@ function render() {
   fillCurrencySelect(el('convTo'), true, state.convTo);
   renderHero();
   renderConverter(false);
+  renderGold();
   renderList();
   el('statusNote').textContent = state.lastError || '';
 }
@@ -561,6 +611,9 @@ function bindEvents() {
   el('convTo').addEventListener('change', function (e) {
     state.convTo = e.target.value; saveLocal(); renderConverter(false);
   });
+  el('goldWeight').addEventListener('input', renderGold);
+  el('goldUnit').addEventListener('change', renderGold);
+  el('goldPurity').addEventListener('change', renderGold);
   el('swapBtn').addEventListener('click', function () {
     var t = state.convFrom;
     state.convFrom = state.convTo;
