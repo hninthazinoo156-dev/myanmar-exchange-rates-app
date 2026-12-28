@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5d3b">
+<title>Myanmar Exchange Rates</title>
+<link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="app-header">
+  <img class="logo" src="assets/logo.jpg" alt="Logo">
+  <div class="header-text">
+    <h1>Myanmar Exchange Rates</h1>
+    <p class="subtitle">မြန်မာငွေလဲနှုန်းများ</p>
+  </div>
+  <button id="refreshBtn" class="refresh-btn" type="button" aria-label="နောက်ဆုံးနှုန်း ရယူရန်">⟳</button>
+</header>
+
+<main>
+  <!-- Mode toggle -->
+  <div class="mode-toggle" role="tablist" aria-label="နှုန်းအမျိုးအစား">
+    <button id="modeMarket" type="button" class="mode-btn">အပြင်ဈေးကွက်</button>
+    <button id="modeOfficial" type="button" class="mode-btn">ဗဟိုဘဏ် တရားဝင်</button>
+  </div>
+
+  <!-- Hero -->
+  <section class="card hero-card">
+    <div class="hero-picker-row">
+      <label for="heroSelect">အကြီးပြမည့် ငွေကြေး</label>
+      <select id="heroSelect" aria-label="အကြီးပြမည့် ငွေကြေး ရွေးရန်"></select>
+    </div>
+    <div id="heroFavChips" class="fav-chips"></div>
+
+    <p id="heroCaption" class="hero-caption">အပြင်ဈေးကွက် ပေါက်ဈေး</p>
+    <p class="hero-rate"><span id="heroUnit">1 USD</span> ≈ <strong id="heroValue">—</strong> <span class="kyat">ကျပ်</span></p>
+
+    <div id="buySellRow" class="buy-sell-row">
+      <div class="bs-card">
+        <span class="bs-label">ဝယ်ဈေး (သင်ရောင်းလျှင်)</span>
+        <span class="bs-value" id="buyValue">—</span>
+      </div>
+      <div class="bs-card">
+        <span class="bs-label">ရောင်းဈေး (သင်ဝယ်လျှင်)</span>
+        <span class="bs-value" id="sellValue">—</span>
+      </div>
+    </div>
+
+    <p id="heroOtherRate" class="hero-other"></p>
+    <p id="heroGap" class="hero-gap"></p>
+
+    <div class="trend-wrap">
+      <div class="trend-head">
+        <span id="trendTitle">နောက်ဆုံးရက်များ အတက်အကျ</span>
+        <span id="trendChange" class="trend-change"></span>
+      </div>
+      <svg id="trendSvg" viewBox="0 0 320 72" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="trend-dates"><span id="trendFrom"></span><span id="trendTo"></span></div>
+    </div>
+
+    <p id="heroUpdated" class="updated-note"></p>
+  </section>
+
+  <!-- Converter -->
+  <section class="card">
+    <h2 id="converterTitle">ငွေလဲတွက်စက်</h2>
+    <div class="converter-grid">
+      <div class="conv-field">
+        <label for="convAmount">ပမာဏ</label>
+        <input id="convAmount" type="number" inputmode="decimal" min="0" value="100">
+        <select id="convFrom" aria-label="မှ ငွေကြေး"></select>
+      </div>
+      <button id="swapBtn" class="swap-btn" type="button" aria-label="ပြောင်းပြန်လှန်ရန်">⇄</button>
+      <div class="conv-field">
+        <label for="convResult">ရလဒ်</label>
+        <input id="convResult" type="number" inputmode="decimal" min="0">
+        <select id="convTo" aria-label="သို့ ငွေကြေး"></select>
+      </div>
+    </div>
+    <p id="convUnitRate" class="unit-rate"></p>
+  </section>
+
+  <!-- Rates list -->
+  <section class="card">
+    <div class="list-head">
+      <h2 id="listTitle">ငွေကြေးအလိုက် နှုန်းများ</h2>
+      <span class="list-unit">ကျပ်ဖြင့်</span>
+    </div>
+    <input id="searchInput" class="search" type="search" placeholder="ရှာရန် — USD / ဘတ် / ယွမ်">
+    <div id="favSection"></div>
+    <div id="ratesList"></div>
+    <p id="listEmpty" class="empty-note" hidden>ရှာတွေ့တာ မရှိပါ</p>
+  </section>
+
+  <p id="statusNote" class="status-note"></p>
+
+  <footer class="app-footer">
+    <p>ဗဟိုဘဏ် တရားဝင်နှုန်း — Central Bank of Myanmar (forex.cbm.gov.mm)</p>
+    <p>အပြင်ဈေးကွက်နှုန်း — USDT P2P ဈေးကွက် အချက်အလက်အပေါ် အခြေခံထားပြီး အချိန်နှင့်အမျှ ပြောင်းလဲနိုင်ပါသည်။</p>
+    <p>ဤနှုန်းများသည် ကိုးကားရန်အတွက်သာ ဖြစ်ပြီး အမှန်တကယ် ငွေလဲရာတွင် ဆိုင်အလိုက် နှုန်း ကွာခြားနိုင်ပါသည်။</p>
+  </footer>
+</main>
+
+<script src="js/app.js"></script>
+</body>
+</html>
