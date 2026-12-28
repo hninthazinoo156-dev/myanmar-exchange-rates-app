@@ -255,3 +255,6 @@ select, input[type="number"], input[type="search"] {
   padding: 4px 8px 0;
 }
 .app-footer p { margin: 3px 0; }
+
+.gold-calc { grid-template-columns: 1fr 1fr; margin-top: 14px; }
+.gold-result { font-size: 19px; font-weight: 700; margin: 6px 0 0; color: var(--green-dark, inherit); }
