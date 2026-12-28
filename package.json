@@ -1,0 +1,20 @@
+{
+  "name": "myanmar-exchange-rates",
+  "version": "1.0.0",
+  "description": "Myanmar Exchange Rates — CBM official rates and market rates vs MMK, with converter. Capacitor Android app.",
+  "scripts": {
+    "sync": "cap sync android",
+    "open:android": "cap open android",
+    "serve": "npx --yes serve www"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/core": "^6.2.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.4"
+  }
+}
