@@ -82,6 +82,47 @@
   </section>
 
   <!-- Rates list -->
+
+  <section class="card">
+    <h2>ရွှေဈေး</h2>
+    <p class="hero-caption" id="goldCaption">ကမ္ဘာ့ရွှေဈေးနှင့် အပြင်ဒေါ်လာဈေးဖြင့် တွက်ချက်ထားသော ခန့်မှန်းဈေး</p>
+    <p class="hero-rate"><span>အခေါက်ရွှေ ၁ ကျပ်သား</span> ≈ <strong id="goldTical">—</strong> <span class="kyat">ကျပ်</span></p>
+    <div class="buy-sell-row">
+      <div class="bs-card">
+        <span class="bs-label">၁၅ ပဲရည် ၁ ကျပ်သား</span>
+        <span class="bs-value" id="gold15pe">—</span>
+      </div>
+      <div class="bs-card">
+        <span class="bs-label">အခေါက် ၁ ဂရမ်</span>
+        <span class="bs-value" id="goldGram">—</span>
+      </div>
+    </div>
+    <p class="hero-other" id="goldWorld"></p>
+    <p class="hero-other" id="goldOfficial"></p>
+    <div class="converter-grid gold-calc">
+      <div class="conv-field">
+        <label for="goldWeight">အလေးချိန်</label>
+        <input id="goldWeight" type="number" inputmode="decimal" min="0" value="1">
+        <select id="goldUnit" aria-label="အလေးချိန် ယူနစ်">
+          <option value="tical">ကျပ်သား</option>
+          <option value="pe">ပဲ</option>
+          <option value="gram">ဂရမ်</option>
+        </select>
+      </div>
+      <div class="conv-field">
+        <label for="goldPurity">ရွှေအရည်</label>
+        <select id="goldPurity" aria-label="ရွှေအရည်">
+          <option value="1">အခေါက် (၁၆ ပဲ)</option>
+          <option value="0.9375">၁၅ ပဲရည်</option>
+          <option value="0.875">၁၄ ပဲရည်</option>
+          <option value="0.75">၁၂ ပဲရည်</option>
+        </select>
+        <p class="gold-result" id="goldResult">—</p>
+      </div>
+    </div>
+    <p class="updated-note" id="goldUpdated"></p>
+  </section>
+
   <section class="card">
     <div class="list-head">
       <h2 id="listTitle">ငွေကြေးအလိုက် နှုန်းများ</h2>
